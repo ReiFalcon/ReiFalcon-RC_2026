@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReiFalcon RC — Relatório 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#07090f;--bg2:#0d1117;--bg3:#161b27;--border:#1e2d45;
+  --teal:#0d9488;--teal2:#14b8a6;--teal3:#5eead4;
+  --verde:#059669;--verde3:#34d399;--verm:#dc2626;--verm2:#f87171;
+  --azul:#2563eb;--azul3:#60a5fa;--amar:#d97706;--amar2:#f59e0b;
+  --roxo:#7c3aed;--roxo2:#a78bfa;
+  --txt:#e2e8f0;--dim:#64748b;--dim2:#94a3b8;
+  --mono:'DM Mono',monospace;--sans:'DM Sans',sans-serif;--head:'Syne',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);overflow-x:hidden;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:80px 64px;
+  background:radial-gradient(ellipse 80% 60% at 60% 40%,rgba(13,148,136,.14) 0%,transparent 70%),
+             radial-gradient(ellipse 50% 40% at 15% 85%,rgba(5,150,105,.08) 0%,transparent 60%),var(--bg);
+  position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(255,255,255,.012) 40px),
+             repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(255,255,255,.012) 40px);pointer-events:none;}
+.hero-inner{display:flex;align-items:center;gap:48px;}
+.hero-logo{width:120px;height:100px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 0 20px rgba(13,148,136,.4));}
+.hero-logo-fallback{font-size:80px;flex-shrink:0;}
+.hero-text{}
+.hero-tag{font-family:var(--mono);font-size:11px;color:var(--teal2);letter-spacing:3px;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.hero-tag::before{content:'';display:block;width:40px;height:1px;background:var(--teal2);}
+.hero h1{font-family:var(--head);font-size:clamp(44px,6vw,88px);font-weight:800;line-height:.95;letter-spacing:-3px;margin-bottom:24px;}
+.hero h1 .l1{display:block;color:var(--txt);}
+.hero h1 .l2{display:block;color:var(--teal2);}
+.hero-sub{font-size:17px;color:var(--dim2);max-width:600px;line-height:1.7;margin-bottom:40px;}
+.hero-meta{display:flex;gap:32px;flex-wrap:wrap;}
+.hero-meta-item span{display:block;font-family:var(--mono);font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:4px;}
+.hero-meta-item strong{font-size:14px;font-weight:600;}
+
+/* KPI */
+.kpi-strip{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.kpi-cell{padding:24px 20px;border-right:1px solid var(--border);position:relative;transition:background .2s;}
+.kpi-cell:last-child{border-right:none;}
+.kpi-cell:hover{background:var(--bg2);}
+.kpi-cell::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent,var(--teal2));opacity:.8;}
+.kpi-val{font-family:var(--head);font-size:28px;font-weight:800;margin-bottom:4px;}
+.kpi-lbl{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.kpi-sub{font-size:11px;color:var(--dim2);}
+
+/* MÊS SELETOR */
+.mes-nav{display:flex;gap:0;padding:24px 64px;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto;}
+.mes-btn{padding:10px 24px;font-size:12px;font-family:var(--mono);background:var(--bg3);border:1px solid var(--border);color:var(--dim);cursor:pointer;transition:all .2s;border-right:none;white-space:nowrap;}
+.mes-btn:first-child{border-radius:8px 0 0 8px;}
+.mes-btn:last-child{border-right:1px solid var(--border);border-radius:0 8px 8px 0;}
+.mes-btn.active{background:var(--teal);color:#fff;border-color:var(--teal);}
+.mes-btn:hover:not(.active){background:var(--bg);color:var(--txt);}
+
+/* SECTIONS */
+.section{padding:64px 64px;}
+.section+.section{border-top:1px solid var(--border);}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:40px;}
+.section-tag{font-family:var(--mono);font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;}
+.section-title{font-family:var(--head);font-size:28px;font-weight:700;letter-spacing:-1px;}
+
+/* CHARTS */
+.charts-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.charts-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;}
+.chart-box{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px;}
+.chart-box.full{grid-column:1/-1;}
+.cbt{font-family:var(--mono);font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:16px;}
+
+/* METRICS */
+.metrics-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.mc{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.mc-h{padding:14px 18px;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:1.5px;}
+.mr{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;border-bottom:1px solid var(--border);font-size:13px;}
+.mr:last-child{border-bottom:none;}
+.mr .l{color:var(--dim2);}
+.mr .v{font-weight:600;font-family:var(--mono);}
+
+/* TABLE */
+.tw{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{padding:11px 14px;text-align:left;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);background:var(--bg3);border-bottom:1px solid var(--border);}
+td{padding:10px 14px;border-bottom:1px solid var(--border);}
+tr:last-child td{border-bottom:none;}
+tr.total-row td{background:rgba(13,148,136,.08);font-weight:700;}
+tr.neg-row td{background:rgba(220,38,38,.04);}
+tr:hover:not(.total-row) td{background:var(--bg3);}
+.tag{display:inline-flex;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;font-family:var(--mono);}
+.tg{background:rgba(16,185,129,.12);color:var(--verde3);}
+.tp{background:rgba(220,38,38,.12);color:var(--verm2);}
+
+/* MONTHLY SUMMARY CARDS */
+.month-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:32px;}
+.month-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;transition:all .2s;position:relative;}
+.month-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:12px 12px 0 0;background:var(--teal);}
+.month-card.active,.month-card:hover{border-color:var(--teal);background:rgba(13,148,136,.08);}
+.month-card-name{font-family:var(--mono);font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.month-card-val{font-family:var(--head);font-size:20px;font-weight:800;color:var(--teal3);margin-bottom:2px;}
+.month-card-sub{font-size:11px;color:var(--dim2);}
+
+/* DISCLAIMER */
+.disclaimer{margin:0 64px 64px;padding:18px 22px;border:1px solid rgba(245,158,11,.3);border-radius:12px;background:rgba(245,158,11,.05);font-size:12px;color:var(--dim);line-height:1.7;}
+footer{border-top:1px solid var(--border);padding:28px 64px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--dim);}
+.t{color:var(--teal3);}.g{color:var(--verde3);}.r{color:var(--verm2);}.a{color:var(--azul3);}.y{color:var(--amar2);}.p{color:var(--roxo2);}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <img src="https://i.imgur.com/placeholder.png" class="hero-logo" id="heroLogo" onerror="this.style.display='none';document.getElementById('heroFallback').style.display='block'" alt="ReiFalcon">
+    <span class="hero-logo-fallback" id="heroFallback" style="display:none">🦅</span>
+    <div class="hero-text">
+      <div class="hero-tag">ReiFalcon RC — Relatório Anual 2026</div>
+      <h1>
+        <span class="l1">Rejeição de Canal</span>
+        <span class="l2">Jan – Mai 2026</span>
+      </h1>
+      <p class="hero-sub">Backtest 94% tick data no WINM26. Estratégia <strong>ProfitChart → MQL5</strong> com Parcial em +200pts e Trailing Stop adaptativo. Capital cresceu <strong>8,4×</strong> em 91 dias úteis.</p>
+      <div class="hero-meta">
+        <div class="hero-meta-item"><span>Ativo</span><strong>WINM26 — B3</strong></div>
+        <div class="hero-meta-item"><span>Período</span><strong>Jan–Mai/2026</strong></div>
+        <div class="hero-meta-item"><span>Contratos</span><strong>3 entrada / 2 parcial</strong></div>
+        <div class="hero-meta-item"><span>Depósito</span><strong>R$ 5.000</strong></div>
+        <div class="hero-meta-item"><span>Saldo Final</span><strong style="color:var(--teal3)">R$ 42.088</strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KPI -->
+<div class="kpi-strip">
+  <div class="kpi-cell" style="--accent:var(--teal2)">
+    <div class="kpi-lbl">Lucro Líquido</div>
+    <div class="kpi-val t">R$ 37.088</div>
+    <div class="kpi-sub">+741,8% no depósito 🚀</div>
+  </div>
+  <div class="kpi-cell" style="--accent:var(--verde3)">
+    <div class="kpi-lbl">Taxa de Acerto</div>
+    <div class="kpi-val g">69,6%</div>
+    <div class="kpi-sub">1.837G / 796P em 2.633 trades</div>
+  </div>
+  <div class="kpi-cell" style="--accent:var(--roxo2)">
+    <div class="kpi-lbl">Fator de Lucro</div>
+    <div class="kpi-val p">1,46</div>
+    <div class="kpi-sub">Consistente em 5 meses</div>
+  </div>
+  <div class="kpi-cell" style="--accent:var(--amar2)">
+    <div class="kpi-lbl">Fator Recuperação</div>
+    <div class="kpi-val y">30,73</div>
+    <div class="kpi-sub">Ultra-robusto</div>
+  </div>
+  <div class="kpi-cell" style="--accent:var(--teal3)">
+    <div class="kpi-lbl">Dias Positivos</div>
+    <div class="kpi-val t">88,5%</div>
+    <div class="kpi-sub">81 de 91 dias úteis</div>
+  </div>
+</div>
+
+<!-- MÊS SELETOR -->
+<div class="mes-nav">
+  <button class="mes-btn" onclick="setMes('geral')" id="btn-geral">📊 Geral (Jan–Mai)</button>
+  <button class="mes-btn" onclick="setMes(1)" id="btn-1">Janeiro</button>
+  <button class="mes-btn" onclick="setMes(2)" id="btn-2">Fevereiro</button>
+  <button class="mes-btn" onclick="setMes(3)" id="btn-3">Março</button>
+  <button class="mes-btn" onclick="setMes(4)" id="btn-4">Abril</button>
+  <button class="mes-btn" onclick="setMes(5)" id="btn-5">Maio</button>
+</div>
+
+<!-- CHARTS -->
+<section class="section">
+  <div class="section-head">
+    <div>
+      <div class="section-tag" id="chartSectionTag">Visão Geral</div>
+      <div class="section-title" id="chartSectionTitle">Curva de Capital — Jan a Mai/2026</div>
+    </div>
+    <div style="font-family:var(--mono);font-size:13px;color:var(--teal3)" id="chartSectionSub">R$ 5.000 → R$ 42.088 (+741,8%)</div>
+  </div>
+
+  <div class="charts-2" style="margin-bottom:20px">
+    <div class="chart-box full">
+      <div class="cbt" id="eqTitle">Evolução do Saldo — Operação por Operação</div>
+      <div style="height:280px"><canvas id="chartEq"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="cbt" id="dailyTitle">Resultado por Dia (R$)</div>
+      <div style="height:210px"><canvas id="chartDaily"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="cbt">Operações por Dia</div>
+      <div style="height:210px"><canvas id="chartOps"></canvas></div>
+    </div>
+  </div>
+  <div class="charts-3">
+    <div class="chart-box">
+      <div class="cbt">Ganhos vs Perdas</div>
+      <div style="height:190px"><canvas id="chartDonut"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="cbt">Resultado Mensal (R$)</div>
+      <div style="height:190px"><canvas id="chartMensal"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="cbt">Acerto por Mês (%)</div>
+      <div style="height:190px"><canvas id="chartAcerto"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- TABELA DIÁRIA -->
+<section class="section">
+  <div class="section-head">
+    <div>
+      <div class="section-tag">Resultado Diário</div>
+      <div class="section-title" id="tableTitle">Todos os Dias — Jan a Mai/2026</div>
+    </div>
+    <div style="font-family:var(--mono);font-size:12px;color:var(--teal3)" id="tableSub">81/91 dias positivos</div>
+  </div>
+  <div class="tw">
+    <table>
+      <thead><tr>
+        <th>Data</th><th>Resultado</th><th>Ops</th>
+        <th>Ganhos</th><th>Perdas</th><th>Acerto</th><th>Saldo Final</th>
+      </tr></thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- METRICS -->
+<section class="section">
+  <div class="section-head">
+    <div>
+      <div class="section-tag">Métricas</div>
+      <div class="section-title" id="metricsTitle">Performance Geral</div>
+    </div>
+  </div>
+  <div class="metrics-2">
+    <div class="mc">
+      <div class="mc-h">Resultado Financeiro</div>
+      <div class="mr"><span class="l">Depósito Inicial</span><span class="v">R$ 5.000,00</span></div>
+      <div class="mr"><span class="l">Lucro Líquido</span><span class="v t" id="mLucro">+R$ 37.088,00</span></div>
+      <div class="mr"><span class="l">Lucro Bruto</span><span class="v g">R$ 117.640,00</span></div>
+      <div class="mr"><span class="l">Perda Bruta</span><span class="v r">- R$ 80.552,00</span></div>
+      <div class="mr"><span class="l">Retorno no Período</span><span class="v t">+741,8%</span></div>
+      <div class="mr"><span class="l">Saldo Final</span><span class="v t">R$ 42.088,00</span></div>
+    </div>
+    <div class="mc">
+      <div class="mc-h">Qualidade da Estratégia</div>
+      <div class="mr"><span class="l">Fator de Lucro</span><span class="v p">1,46</span></div>
+      <div class="mr"><span class="l">Índice de Sharpe</span><span class="v g">47,06</span></div>
+      <div class="mr"><span class="l">Fator de Recuperação</span><span class="v t">30,73</span></div>
+      <div class="mr"><span class="l">Correlação LR</span><span class="v g">0,99 — excelente</span></div>
+      <div class="mr"><span class="l">AHPR</span><span class="v">+0,08% por trade</span></div>
+      <div class="mr"><span class="l">Payoff Médio</span><span class="v">R$ 14,09 / trade</span></div>
+    </div>
+    <div class="mc">
+      <div class="mc-h">Estatísticas de Trades</div>
+      <div class="mr"><span class="l">Total de Negociações</span><span class="v">2.633</span></div>
+      <div class="mr"><span class="l">Trades com Lucro</span><span class="v g">1.837 (69,8%)</span></div>
+      <div class="mr"><span class="l">Trades com Perda</span><span class="v r">796 (30,2%)</span></div>
+      <div class="mr"><span class="l">Maior Lucro</span><span class="v g">R$ 180,00</span></div>
+      <div class="mr"><span class="l">Maior Perda</span><span class="v r">- R$ 120,00</span></div>
+      <div class="mr"><span class="l">Lucro Médio</span><span class="v g">R$ 64,04</span></div>
+    </div>
+    <div class="mc">
+      <div class="mc-h">Risco & Drawdown</div>
+      <div class="mr"><span class="l">Drawdown Abs. Saldo</span><span class="v g">R$ 428,00</span></div>
+      <div class="mr"><span class="l">Drawdown Máx. Saldo</span><span class="v y">R$ 1.195 (4,35%)</span></div>
+      <div class="mr"><span class="l">Drawdown Máx. Capital</span><span class="v">R$ 1.207 (4,40%)</span></div>
+      <div class="mr"><span class="l">Stop / Meta Diária</span><span class="v">R$ 500 / R$ 500</span></div>
+      <div class="mr"><span class="l">Máx. Ganhos Consecutivos</span><span class="v g">14 trades</span></div>
+      <div class="mr"><span class="l">Máx. Perdas Consecutivas</span><span class="v">6 trades</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="disclaimer">
+  ⚠️ <strong>Aviso:</strong> Resultados de backtest com qualidade 94% tick data no MetaTrader 5.
+  Performance passada não garante resultados futuros. Operações envolvem risco de perda do capital.
+  O EA ReiFalcon RC é uma ferramenta de automação e não constitui recomendação de investimento.
+</div>
+
+<footer>
+  <span>🦅 ReiFalcon RC — Rejeição de Canal  |  Parcial + Trailing Stop</span>
+  <span>Relatório 2026  •  Confidencial</span>
+</footer>
+
+<script>
+Chart.defaults.color='#64748b';
+Chart.defaults.font={family:"'DM Mono',monospace",size:10};
+
+// ── DADOS COMPLETOS POR MÊS ──
+const DATA = {
+  geral: {
+    label:'Geral (Jan–Mai/2026)',
+    lucro:37088, ops:2633, ganhos:1837, perdas:796, acerto:69.6,
+    saldoFinal:42088,
+    eqSample:[5000,4692,4712,5071,5323,5396,5338,5365,5357,5805,5870,6284,6472,6581,6933,6624,6756,7001,6846,6743,6969,7082,7134,7060,7199,6906,7301,7411,7141,7347,7536,7689,7790,8098,8139,7711,7912,7893,7786,7700,8045,8476,8752,8595,8419,8660,8725,8557,8165,8523,8050,7936,8165,8466,8049,8237,8126,8255,8279,8511,8393,8611,8919,9297,9529,9622,9494,9448,9583,9685,9764,9842,9551,10035,10317,10090,10225,10877,11266,11107,11467,11665,11643,12031,11884,11903,12276,12421,12743,12653,12686,12565,12842,13314,13506,13806,14132,14442,14541,14844,15292,15360,15403,15105,15311,15944,16262,16441,16650,16911,17124,17300,17359,17907,17775,18291,18783,19085,19516,19557,19908,20003,19960,20309,20028,20151,20130,20551,20459,20548,20862,21368,21330,21575,21627,21803,21490,21734,21951,22395,22501,22421,22770,22863,23099,23560,23892,24352,24860,25166,25524,25299,25416,25327,25236,25187,25256,25362,25848,26236,25782,26275,26125,26476,26558,26897,26709,27253,27326,27031,26371,26702,27313,27065,27309,27380,27513,27594,27626,27707,27770,28043,28049,28277,27852,28021,28558,28634,28370,28911,29227,29594,29800,30011,30610,30609,30830,30540,30748,31165,31232,31851,31854,32436,32589,32967,33257,33077,32973,32769,32964,32716,32809,32952,33219,33524,33851,34106,34542,34630,34713,34710,35082,35089,35333,35376,35509,35916,35849,35603,35968,36029,36102,36144,36527,36609,36269,35988,36192,36371,36083,36450,36635,36559,36786,36925,36912,37103,37414,37597,37674,37998,38081,38580,38627,38993,38748,38383,38414,38082,38444,38757,38764,39050,39175,39310,39677,39542,39508,39850,40127,40256,40838,40515,40723,41099,41122,41506,41935,42088],
+    dias:[
+      {d:'02/01',r:536,o:52,g:39,p:13,s:5536},{d:'05/01',r:517,o:31,g:25,p:6,s:6053},
+      {d:'06/01',r:539,o:14,g:12,p:2,s:6592},{d:'07/01',r:339,o:38,g:29,p:9,s:6931},
+      {d:'08/01',r:125,o:44,g:32,p:12,s:7056},{d:'09/01',r:39,o:47,g:32,p:15,s:7095},
+      {d:'12/01',r:501,o:31,g:25,p:6,s:7596},{d:'13/01',r:502,o:23,g:17,p:6,s:8098},
+      {d:'14/01',r:-485,o:15,g:8,p:7,s:7613},{d:'15/01',r:533,o:22,g:18,p:4,s:8146},
+      {d:'16/01',r:-471,o:4,g:0,p:4,s:7675},{d:'19/01',r:499,o:17,g:14,p:3,s:8174},
+      {d:'20/01',r:507,o:9,g:8,p:1,s:8681},{d:'21/01',r:-476,o:51,g:34,p:17,s:8205},
+      {d:'22/01',r:541,o:126,g:79,p:47,s:8746},{d:'23/01',r:531,o:9,g:9,p:0,s:9277},
+      {d:'26/01',r:523,o:58,g:38,p:20,s:9800},{d:'27/01',r:499,o:37,g:27,p:10,s:10299},
+      {d:'28/01',r:578,o:36,g:24,p:12,s:10877},{d:'29/01',r:509,o:9,g:7,p:2,s:11386},
+      {d:'30/01',r:528,o:37,g:25,p:12,s:11914},
+      {d:'02/02',r:507,o:50,g:33,p:16,s:12421},{d:'03/02',r:595,o:50,g:31,p:19,s:13016},
+      {d:'04/02',r:512,o:11,g:11,p:0,s:13528},{d:'05/02',r:498,o:26,g:20,p:6,s:14026},
+      {d:'06/02',r:506,o:10,g:9,p:1,s:14532},{d:'09/02',r:552,o:20,g:14,p:6,s:15084},
+      {d:'10/02',r:588,o:40,g:30,p:10,s:15672},{d:'11/02',r:512,o:18,g:14,p:4,s:16184},
+      {d:'12/02',r:506,o:11,g:9,p:2,s:16690},{d:'13/02',r:614,o:18,g:13,p:5,s:17304},
+      {d:'18/02',r:531,o:35,g:24,p:11,s:17835},{d:'19/02',r:549,o:18,g:14,p:4,s:18384},
+      {d:'20/02',r:627,o:14,g:11,p:3,s:19011},{d:'23/02',r:505,o:9,g:7,p:2,s:19516},
+      {d:'24/02',r:564,o:31,g:23,p:7,s:20080},{d:'25/02',r:499,o:72,g:53,p:19,s:20579},
+      {d:'26/02',r:545,o:23,g:16,p:6,s:21124},{d:'27/02',r:511,o:16,g:11,p:4,s:21635},
+      {d:'02/03',r:514,o:45,g:32,p:13,s:22149},{d:'03/03',r:506,o:16,g:13,p:3,s:22655},
+      {d:'04/03',r:504,o:38,g:27,p:10,s:23159},{d:'05/03',r:522,o:11,g:9,p:2,s:23681},
+      {d:'06/03',r:532,o:8,g:6,p:2,s:24213},{d:'09/03',r:562,o:10,g:7,p:3,s:24775},
+      {d:'10/03',r:596,o:12,g:10,p:2,s:25371},{d:'11/03',r:519,o:76,g:46,p:30,s:25890},
+      {d:'12/03',r:506,o:56,g:35,p:21,s:26396},{d:'13/03',r:539,o:24,g:16,p:8,s:26935},
+      {d:'16/03',r:511,o:25,g:18,p:7,s:27446},{d:'17/03',r:-485,o:7,g:1,p:6,s:26961},
+      {d:'18/03',r:-470,o:9,g:3,p:6,s:26491},{d:'19/03',r:505,o:11,g:8,p:3,s:26996},
+      {d:'20/03',r:504,o:53,g:35,p:18,s:27500},{d:'23/03',r:523,o:76,g:46,p:30,s:28023},
+      {d:'24/03',r:535,o:53,g:31,p:22,s:28558},{d:'25/03',r:501,o:29,g:19,p:10,s:29059},
+      {d:'26/03',r:509,o:8,g:7,p:1,s:29568},{d:'27/03',r:524,o:20,g:16,p:4,s:30092},
+      {d:'30/03',r:518,o:7,g:7,p:0,s:30610},{d:'31/03',r:555,o:48,g:32,p:15,s:31165},
+      {d:'01/04',r:506,o:15,g:12,p:3,s:31671},{d:'02/04',r:560,o:14,g:10,p:4,s:32231},
+      {d:'06/04',r:524,o:14,g:11,p:3,s:32755},{d:'07/04',r:511,o:10,g:9,p:1,s:33266},
+      {d:'08/04',r:-497,o:16,g:7,p:9,s:32769},{d:'09/04',r:497,o:69,g:48,p:21,s:33266},
+      {d:'10/04',r:629,o:11,g:10,p:1,s:33895},{d:'13/04',r:647,o:19,g:15,p:4,s:34542},
+      {d:'14/04',r:522,o:29,g:22,p:7,s:35064},{d:'15/04',r:544,o:44,g:30,p:14,s:35608},
+      {d:'16/04',r:513,o:11,g:9,p:2,s:36121},{d:'17/04',r:-458,o:10,g:3,p:7,s:35663},
+      {d:'20/04',r:512,o:52,g:34,p:18,s:36175},{d:'22/04',r:554,o:29,g:19,p:10,s:36729},
+      {d:'23/04',r:-460,o:9,g:3,p:6,s:36269},{d:'24/04',r:-473,o:10,g:3,p:7,s:35796},
+      {d:'27/04',r:516,o:13,g:10,p:3,s:36312},{d:'28/04',r:511,o:63,g:45,p:17,s:36823},
+      {d:'29/04',r:591,o:63,g:47,p:16,s:37414},{d:'30/04',r:504,o:26,g:17,p:9,s:37918},
+      {d:'04/05',r:501,o:19,g:14,p:5,s:38419},{d:'05/05',r:497,o:20,g:17,p:3,s:38916},
+      {d:'06/05',r:-483,o:24,g:12,p:12,s:38433},{d:'07/05',r:511,o:47,g:30,p:17,s:38944},
+      {d:'08/05',r:524,o:32,g:23,p:9,s:39468},{d:'11/05',r:508,o:46,g:32,p:14,s:39976},
+      {d:'12/05',r:521,o:24,g:15,p:8,s:40497},{d:'13/05',r:510,o:35,g:24,p:10,s:41007},
+      {d:'14/05',r:510,o:17,g:14,p:3,s:41517},{d:'15/05',r:571,o:18,g:14,p:4,s:42088},
+    ]
+  }
+};
+
+// Filtros por mês
+const MES_RANGE = {
+  1:{label:'Janeiro/2026',idx:[0,20]},
+  2:{label:'Fevereiro/2026',idx:[21,39]},
+  3:{label:'Março/2026',idx:[40,61]},
+  4:{label:'Abril/2026',idx:[62,81]},
+  5:{label:'Maio/2026',idx:[82,91]},
+};
+
+let mesSelecionado = 'geral';
+let charts = {};
+
+function getDias(mes) {
+  const d = DATA.geral.dias;
+  if(mes === 'geral') return d;
+  const r = MES_RANGE[mes];
+  return d.slice(r.idx[0], r.idx[1]);
+}
+
+function getEq(mes) {
+  if(mes === 'geral') return DATA.geral.eqSample;
+  const dias = getDias(mes);
+  const ini = mes === 1 ? 5000 : DATA.geral.dias[MES_RANGE[mes].idx[0]-1].s;
+  return [ini, ...dias.map(d=>d.s)];
+}
+
+function fmt(v) { return (v>=0?'+':'')+v.toLocaleString('pt-BR'); }
+
+function setMes(mes) {
+  mesSelecionado = mes;
+  document.querySelectorAll('.mes-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('btn-'+mes).classList.add('active');
+
+  const dias = getDias(mes);
+  const eq   = getEq(mes);
+  const label = mes === 'geral' ? 'Geral (Jan–Mai/2026)' : MES_RANGE[mes].label;
+  const totG  = dias.reduce((a,d)=>a+d.g,0);
+  const totP  = dias.reduce((a,d)=>a+d.p,0);
+  const totR  = dias.reduce((a,d)=>a+d.r,0);
+  const totO  = dias.reduce((a,d)=>a+d.o,0);
+  const acerto= (totG/(totG+totP)*100).toFixed(1);
+  const iniSaldo = eq[0];
+  const fimSaldo = eq[eq.length-1];
+
+  // Atualizar textos
+  document.getElementById('chartSectionTag').textContent = label;
+  document.getElementById('chartSectionTitle').textContent = 'Curva de Capital — '+label;
+  document.getElementById('chartSectionSub').textContent = 'R$ '+iniSaldo.toLocaleString('pt-BR')+' → R$ '+fimSaldo.toLocaleString('pt-BR')+' ('+fmt(totR)+')';
+  document.getElementById('tableTitle').textContent = 'Dias de Operação — '+label;
+  document.getElementById('tableSub').textContent = dias.filter(d=>d.r>0).length+'/'+dias.length+' dias positivos';
+  document.getElementById('metricsTitle').textContent = 'Performance — '+label;
+
+  // Tabela
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = dias.map(d => {
+    const ac = (d.g/(d.g+d.p)*100).toFixed(1);
+    const neg = d.r < 0;
+    return `<tr class="${neg?'neg-row':''}">
+      <td>${d.d}</td>
+      <td class="${neg?'r':'t'}" style="font-weight:600">${fmt(d.r)}</td>
+      <td>${d.o}</td>
+      <td><span class="tag tg">${d.g}G</span></td>
+      <td><span class="tag tp">${d.p}P</span></td>
+      <td class="${parseFloat(ac)>=65?'g':parseFloat(ac)>=50?'t':'r'}">${ac}%</td>
+      <td class="${neg?'r':'t'}" style="font-weight:600">R$ ${d.s.toLocaleString('pt-BR')}</td>
+    </tr>`;
+  }).join('') + `<tr class="total-row">
+    <td><strong>TOTAL</strong></td>
+    <td class="t"><strong>${fmt(totR)}</strong></td>
+    <td><strong>${totO}</strong></td>
+    <td><span class="tag tg">${totG}G</span></td>
+    <td><span class="tag tp">${totP}P</span></td>
+    <td class="t"><strong>${acerto}%</strong></td>
+    <td class="t"><strong>R$ ${fimSaldo.toLocaleString('pt-BR')}</strong></td>
+  </tr>`;
+
+  // Charts
+  updateChart('chartEq','line',
+    {labels:eq.map((_,i)=>i===0?'Início':i===eq.length-1?'Final':i%Math.max(1,Math.floor(eq.length/6))===0?`T${i}`:''), data:eq},
+    {color:'#0d9488',label:'Saldo (R$)'}
+  );
+  updateChart('chartDaily','bar',
+    {labels:dias.map(d=>d.d), data:dias.map(d=>d.r)},
+    {colors:dias.map(d=>d.r>=0?'rgba(13,148,136,.75)':'rgba(220,38,38,.7)'),label:'Resultado'}
+  );
+  updateChart('chartOps','bar',
+    {labels:dias.map(d=>d.d), data:dias.map(d=>d.o)},
+    {color:'rgba(99,102,241,.7)',label:'Ops'}
+  );
+  updateDonut(totG, totP);
+}
+
+function updateChart(id, type, dat, opts) {
+  if(charts[id]) charts[id].destroy();
+  const ctx = document.getElementById(id);
+  const cfg = {
+    type, responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>'R$ '+c.parsed.y.toLocaleString('pt-BR')}}},
+    scales:{
+      x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{maxTicksLimit:10,color:'#64748b'}},
+      y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#64748b',callback:v=>'R$'+v.toLocaleString('pt-BR')}}
+    }
+  };
+  if(type==='line') {
+    cfg.data={labels:dat.labels,datasets:[{data:dat.data,borderColor:opts.color,backgroundColor:opts.color+'15',borderWidth:2,pointRadius:0,fill:true,tension:.35}]};
+  } else {
+    cfg.data={labels:dat.labels,datasets:[{data:dat.data,backgroundColor:opts.colors||opts.color,borderRadius:4}]};
+    cfg.plugins={legend:{display:false},tooltip:{callbacks:{label:c=>'R$ '+c.parsed.y}}};
+  }
+  charts[id] = new Chart(ctx, cfg);
+}
+
+function updateDonut(g, p) {
+  if(charts['chartDonut']) charts['chartDonut'].destroy();
+  charts['chartDonut'] = new Chart(document.getElementById('chartDonut'), {
+    type:'doughnut',
+    data:{labels:[`Ganhos (${g})`,`Perdas (${p})`],datasets:[{data:[g,p],backgroundColor:['#059669','#dc2626'],borderWidth:0,hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'bottom',labels:{padding:14,boxWidth:10,color:'#94a3b8'}}}}
+  });
+}
+
+// Charts estáticos — mensal e acerto
+new Chart(document.getElementById('chartMensal'),{
+  type:'bar',
+  data:{labels:['Jan','Fev','Mar','Abr','Mai'],datasets:[{data:[6914,9721,9530,6753,4170],backgroundColor:['rgba(13,148,136,.8)','rgba(20,184,166,.8)','rgba(8,145,178,.8)','rgba(37,99,235,.8)','rgba(96,165,250,.8)'],borderRadius:5}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'R$ '+c.parsed.y.toLocaleString('pt-BR')}}},scales:{x:{grid:{display:false},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#64748b',callback:v=>'R$'+v.toLocaleString('pt-BR')}}}}
+});
+new Chart(document.getElementById('chartAcerto'),{
+  type:'line',
+  data:{labels:['Jan','Fev','Mar','Abr','Mai'],datasets:[{data:[70.7,72.7,66.0,69.1,69.5],borderColor:'#10b981',backgroundColor:'rgba(16,185,129,.08)',borderWidth:2,pointRadius:5,pointBackgroundColor:'#10b981',fill:true,tension:.4}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y+'%'}}},scales:{x:{grid:{display:false},ticks:{color:'#64748b'}},y:{min:60,max:80,grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#64748b',callback:v=>v+'%'}}}}
+});
+
+// Inicializar
+setMes('geral');
+</script>
+</body>
+</html>
